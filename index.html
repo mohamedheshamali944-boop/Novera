@@ -88,8 +88,12 @@ function draw(){x.clearRect(0,0,560,600);[...cells].sort((a,b)=>(a.s>1)-(b.s>1))
 const SB_URL='https://vyybxzsmhdjgnrdrmshr.supabase.co',SB_KEY='sb_publishable_NhdkWJfXAILfG3zcMoPmXg_512UazkF';
 const say=t=>$('who').textContent=t;
 const db=SB_URL.startsWith('http')?supabase.createClient(SB_URL,SB_KEY):null;
-function place(i,r){const k=cells[i];if(!k)return;const img=new Image();img.onload=()=>{k.img=img;k.who=r.name+'، سنة '+r.year+(r.dept?'، '+r.dept:'');draw()};img.src=db.storage.from('photos').getPublicUrl(r.photo).data.publicUrl}
-async function load(){if(!db)return say('لسه محتاج تحط بيانات Supabase في الملف.');const{data,error}=await db.from('students').select('*').eq('approved',true).order('id');if(error)return say('مقدرناش نحمّل الصور. حدّث الصفحة.');n=Math.min(data.length,cells.length);data.forEach((r,i)=>place(i,r));draw()}
+async function load(){if(!db)return say('لسه محتاج تحط بيانات Supabase في الملف.');const{data,error}=await db.from('students').select('*').eq('approved',true).order('id');if(error)return say('مقدرناش نحمّل الصور. حدّث الصفحة.');
+const got=await Promise.all(data.map(r=>new Promise(done=>{const img=new Image();img.onload=()=>done({img,r});img.onerror=()=>done(null);img.src=db.storage.from('photos').getPublicUrl(r.photo).data.publicUrl})));
+const ok=got.filter(Boolean).slice(0,cells.length);
+cells.forEach(k=>{delete k.img;delete k.who;delete k.demo});
+ok.forEach(({img,r},i)=>{cells[i].img=img;cells[i].who=r.name+'، سنة '+r.year+(r.dept?'، '+r.dept:'')});
+n=ok.length;draw()}
 const shrink=async f=>{const b=await createImageBitmap(f),m=Math.min(b.width,b.height),t=document.createElement('canvas');t.width=t.height=400;t.getContext('2d').drawImage(b,(b.width-m)/2,(b.height-m)/2,m,m,0,0,400,400);return new Promise(r=>t.toBlob(r,'image/jpeg',.85))};
 $('add').onclick=async()=>{
 const name=$('name').value.trim(),f=$('file').files[0],year=+$('year').value;
