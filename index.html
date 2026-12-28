@@ -11,7 +11,8 @@
 body{margin:0;background:var(--navy);color:var(--white);font-family:Cairo,Tahoma,sans-serif}
 main{max-width:560px;margin:auto;padding:20px;display:grid;gap:14px}
 h1{margin:0;font-size:1.5rem}p{margin:0;color:var(--soft)}
-canvas{width:100%;cursor:pointer}
+main{grid-template-columns:minmax(0,1fr)}
+canvas{width:min(94vw,900px);margin-inline:calc(50% - min(47vw,450px));cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 input,select,button{font:inherit;padding:10px;border-radius:4px;border:1px solid var(--slot);background:var(--navy);color:var(--white);max-width:100%}
 button{background:var(--white);color:var(--navy);font-weight:700;cursor:pointer}
 button.alt{background:none;color:var(--white)}
@@ -56,7 +57,6 @@ h1{background:linear-gradient(90deg,#fff,#19e3ff,#b79bff,#fff) 0 0/300% 100%;-we
 <p id="count" aria-live="polite"></p>
 <canvas id="c" width="1680" height="1800" aria-label="حيطة الصور على شكل حرف N"></canvas>
 <p id="who" aria-live="polite">دوس على أي صورة عشان تعرف صاحبها.</p>
-<img id="big" alt="الصورة المختارة" style="width:180px;height:180px;object-fit:cover;justify-self:center;border-radius:4px" hidden>
 <div class="panel">
 <input id="name" placeholder="اسمك" aria-label="اسمك">
 <select id="year" aria-label="السنة"><option value="1">سنة 1</option><option value="2">سنة 2</option><option value="3">سنة 3</option><option value="4">سنة 4</option></select>
@@ -107,7 +107,8 @@ await load();say('صورتك اتحفظت.')}catch(e){say('الرفع ما تم�
 $('add').disabled=false};
 load();
 $('demo').onclick=()=>{cells.forEach(k=>{if(!k.img){k.demo=!k.demo}});n=cells.filter(k=>k.img||k.demo).length;run(cells.filter(k=>k.demo),0,8);draw()};
-c.onclick=e=>{const r=c.getBoundingClientRect(),a=(e.clientX-r.left)*560/r.width,b=(e.clientY-r.top)*600/r.height;const k=cells.find(k=>a>=k.x&&a<k.x+S&&b>=k.y&&b<k.y+S);if(k){$('big').hidden=!k.img;if(k.img)$('big').src=k.img.src}if(k)$('who').textContent=k.who||'المكان ده لسه فاضي.'};
+c.oncontextmenu=e=>e.preventDefault();
+c.onclick=e=>{const r=c.getBoundingClientRect(),a=(e.clientX-r.left)*560/r.width,b=(e.clientY-r.top)*600/r.height;const k=cells.find(k=>a>=k.x&&a<k.x+S&&b>=k.y&&b<k.y+S);if(k)$('who').textContent=k.who||'المكان ده لسه فاضي.'};
 $('year').onchange=()=>$('dept').hidden=$('year').value<3;
 $('year').onchange();
 run([...cells].sort((a,b)=>a.x+a.y-b.x-b.y),0,7);
