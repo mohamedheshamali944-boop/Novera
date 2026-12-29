@@ -48,6 +48,12 @@ h1{background:linear-gradient(90deg,#fff,#19e3ff,#b79bff,#fff) 0 0/300% 100%;-we
 @keyframes up{from{opacity:0;transform:translateY(16px) scale(.9)}}
 @media (prefers-reduced-motion:no-preference){button{transition:transform .15s}button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}}
 :focus-visible{outline:2px solid #6ea8ff}
+#spot{border:0;background:none;padding:0;text-align:center;color:#fff;overflow:visible}
+#spot::backdrop{background:rgba(2,10,30,.88)}
+#spot img{display:block;width:min(80vw,60vh,420px);aspect-ratio:1;object-fit:cover;border:4px solid #19e3ff;box-shadow:0 0 60px #19e3ff88}
+#spotname{font-size:1.3rem;font-weight:700;margin:14px 0}
+@media (prefers-reduced-motion:no-preference){#c{animation:sway 8s ease-in-out infinite alternate}}
+@keyframes sway{from{transform:perspective(900px) rotateY(-7deg) translateY(-4px)}to{transform:perspective(900px) rotateY(7deg) translateY(4px)}}
 </style>
 </head>
 <body>
@@ -68,6 +74,7 @@ h1{background:linear-gradient(90deg,#fff,#19e3ff,#b79bff,#fff) 0 0/300% 100%;-we
 <button id="demo" class="alt">جرّب شكل اللوجو لما يكمل</button>
 <p>صورتك واسمك بيتحفظوا وبيظهروا لكل اللي يفتح الموقع. عشان تمسحهم كلّم فريق NOVERA.</p>
 </main>
+<dialog id="spot" aria-label="صورة الطالب"><img id="spotimg" alt=""><p id="spotname"></p><button class="alt" autofocus>إغلاق</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
@@ -83,7 +90,7 @@ function square(k,fill){x.fillStyle=fill;x.fillRect(k.x+1,k.y+1,S-2,S-2)}
 function circuit(){const P=(a,b)=>[(a-126)*2,(b-58)*2+6];x.strokeStyle=x.fillStyle='#051d40';x.lineWidth=6;
 [[[351,86],[351,170]],[[379,131],[351,145]],[[385,163],[368,175],[368,200]]].forEach(l=>{x.beginPath();l.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(...q)));x.stroke();x.beginPath();x.arc(...P(...l[0]),11,0,7);x.fill();x.beginPath();x.arc(...P(...l[0]),4,0,7);x.fillStyle='#f8fafc';x.fill();x.fillStyle='#051d40'})}
 function count(){const t=`${n} من ${cells.length} مكان اتملى`;if($('count').textContent!==t)$('count').textContent=t}
-function draw(){x.clearRect(0,0,560,600);[...cells].sort((a,b)=>(a.s>1)-(b.s>1)).forEach(k=>{const h=S/2,s=k.s??1;x.save();x.globalAlpha=Math.min(1,s);x.translate(k.x+h,k.y+h);x.scale(Math.max(1,s),Math.max(1,s));x.translate(-k.x-h,-k.y-h);if(k.img){const i=k.img,m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,k.x+1,k.y+1,S-2,S-2)}else square(k,k.demo?'#f8fafc':'#f8fafc');x.restore()});if(mark){x.strokeStyle='#6ea8ff';x.lineWidth=4;x.strokeRect(mark.x,mark.y,S,S)}circuit();count()}
+function draw(){x.clearRect(0,0,560,600);[...cells].sort((a,b)=>(a.s>1)-(b.s>1)).forEach(k=>{const h=S/2,s=k.s??1;const g=calm?0:Math.max(0,1-Math.abs((k.x+k.y)-(performance.now()%4500)*.4+150)/150),w=g*g*(3-2*g);x.save();x.globalAlpha=Math.min(1,s);x.translate(k.x+h,k.y+h-w*3);x.scale(1+w*.05,1+w*.05);x.scale(Math.max(1,s),Math.max(1,s));x.translate(-k.x-h,-k.y-h);if(k.img){const i=k.img,m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,k.x+1,k.y+1,S-2,S-2)}else square(k,k.demo?'#f8fafc':'#f8fafc');if(w){x.fillStyle=`rgba(25,227,255,${w*.45})`;x.fillRect(k.x+1,k.y+1,S-2,S-2)}x.restore()});if(mark){x.strokeStyle='#6ea8ff';x.lineWidth=4;x.strokeRect(mark.x,mark.y,S,S)}circuit();count()}
 // حط بيانات مشروعك هنا (Project Settings ثم API)
 const SB_URL='https://vyybxzsmhdjgnrdrmshr.supabase.co',SB_KEY='sb_publishable_NhdkWJfXAILfG3zcMoPmXg_512UazkF';
 const say=t=>$('who').textContent=t;
@@ -108,10 +115,14 @@ $('add').disabled=false};
 load();
 $('demo').onclick=()=>{cells.forEach(k=>{if(!k.img){k.demo=!k.demo}});n=cells.filter(k=>k.img||k.demo).length;run(cells.filter(k=>k.demo),0,8);draw()};
 c.oncontextmenu=e=>e.preventDefault();
-c.onclick=e=>{const r=c.getBoundingClientRect(),a=(e.clientX-r.left)*560/r.width,b=(e.clientY-r.top)*600/r.height;const k=cells.find(k=>a>=k.x&&a<k.x+S&&b>=k.y&&b<k.y+S);if(k)$('who').textContent=k.who||'المكان ده لسه فاضي.'};
+c.onclick=e=>{const r=c.getBoundingClientRect(),a=e.offsetX*560/c.clientWidth,b=e.offsetY*600/c.clientHeight;const k=cells.find(k=>a>=k.x&&a<k.x+S&&b>=k.y&&b<k.y+S);if(!k)return;$('who').textContent=k.who||'المكان ده لسه فاضي.';if(k.img)spot(k,r)};
+function spot(k,r){const d=$('spot'),p=$('spotimg');p.src=k.img.src;p.alt=k.who;$('spotname').textContent=k.who;d.showModal();
+if(!calm){const t=p.getBoundingClientRect(),u=r.width/560;p.animate([{transform:`translate(${r.left+(k.x+S/2)*u-t.left-t.width/2}px,${r.top+(k.y+S/2)*u-t.top-t.height/2}px) scale(${S*u/t.width}) rotate(-12deg)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.9,.3,1.2)'})}}
+$('spot').onclick=()=>$('spot').close();
 $('year').onchange=()=>$('dept').hidden=$('year').value<3;
 $('year').onchange();
 run([...cells].sort((a,b)=>a.x+a.y-b.x-b.y),0,7);
+if(!calm)(function loop(){draw();requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
