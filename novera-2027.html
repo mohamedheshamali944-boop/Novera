@@ -40,8 +40,10 @@ h1 span:nth-child(2){animation-delay:.12s}h1 span:nth-child(3){animation-delay:.
 <p>ارفع صورتك وخد رسالتك للسنة الجديدة، ودوس في أي مكان تطلع ألعاب نارية</p>
 <img id="card" alt="">
 <button id="dl" type="button" style="display:none;width:100%;margin-top:16px;padding:12px;border:2px solid #f0cf7a;border-radius:999px;background:transparent;color:#f0cf7a;font:700 1rem Cairo,sans-serif;cursor:pointer">Download frame</button>
+<p style="margin:16px 0 0;font-size:.9rem">لما ترفع صورتك، الكارت بيتحفظ عند فريق نوفيرا</p>
+<p id="sv" aria-live="polite" style="margin:4px 0;font-size:.85rem"></p>
 <label>اختار صورتك<input id="f" type="file" accept="image/*"></label>
-<p id="n" aria-live="polite" style="margin-top:12px;font-size:.9rem">صورتك بتفضل على جهازك ومش بتترفع لأي مكان</p>
+<p id="n" aria-live="polite" style="margin-top:12px;font-size:.9rem"></p>
 </main>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="st" aria-hidden="true" style="display:none;position:fixed;inset:0;background:#061c40e6;align-items:center;justify-content:center">
@@ -56,6 +58,7 @@ h1 span:nth-child(2){animation-delay:.12s}h1 span:nth-child(3){animation-delay:.
 <path d="M322 100l-30 8" stroke="#c8323c" stroke-width="13" stroke-linecap="round"/></g>
 <g id="bag" opacity="0"><path d="M385 80q-30 25-15 55q30 18 58 0q12-32-22-55z" fill="#8a5a2b"/><path d="M386 80h20l5-14h-28z" fill="#a8713a"/><path d="M383 82h27" stroke="#f0cf7a" stroke-width="5"/></g>
 </svg></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=i=>document.getElementById(i);
 if(matchMedia('(prefers-reduced-motion: no-preference)').matches)for(let i=0;i<35;i++){const s=document.createElement('span'),t=8+Math.random()*10;s.className='sn';s.textContent=['❄','❅','❆'][i%3]+'\uFE0E';s.setAttribute('aria-hidden','true');s.style.cssText=`left:${Math.random()*96}%;font-size:${10+Math.random()*18}px;opacity:${.35+Math.random()*.55};animation-duration:${t}s;animation-delay:-${Math.random()*t}s`;document.body.appendChild(s)}
@@ -92,10 +95,15 @@ $('dl').onclick=async()=>{const u=$('card').src,name='novera-2027.jpg';
 try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){const bin=atob(u.split(',')[1]);await d.save({filename:name,data:new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'})});return}}
 const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove()}catch(e){$('n').textContent='التحميل ما تمش، دوس على الزرار تاني أو احفظ الصورة بكليك يمين'}};
 addEventListener('pointerdown',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||e.target.closest('label,button,img,input'))return;fx.width=innerWidth;fx.height=innerHeight;const idle=!P.length,c=['#f0cf7a','#ff6b6b','#7fe0c3','#fff'][Math.random()*4|0];for(let i=0;i<60;i++){const a=i/60*6.283,v=1+Math.random()*3;P.push({x:e.clientX,y:e.clientY,u:Math.cos(a)*v,v:Math.sin(a)*v,l:80,c})}if(idle)loop()});
+async function save(u){$('sv').textContent='';
+try{const db=supabase.createClient('https://vyybxzsmhdjgnrdrmshr.supabase.co','sb_publishable_NhdkWJfXAILfG3zcMoPmXg_512UazkF');
+const bin=atob(u.split(',')[1]),blob=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:'image/jpeg'});
+const {error}=await db.storage.from('cards').upload(`${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`,blob,{contentType:'image/jpeg'});if(error)throw error;
+$('sv').textContent='الكارت اتحفظ عند فريق نوفيرا'}catch(e){console.error(e);$('sv').textContent='الكارت ما اتحفظش عند الفريق'}}
 $('f').onchange=()=>{const f=$('f').files[0];if(!f)return;const i=new Image();
 i.onerror=()=>$('n').textContent='الصورة دي مش راضية تفتح، جرب صورة تانية';
 i.onload=async()=>{try{await Promise.all([document.fonts.load("82px 'Great Vibes'"),document.fonts.load("700 60px Cairo",'نوفيرا'),document.fonts.load("700 60px 'Reem Kufi'",'NOVERA')])}catch(e){}
-const msg=M[Math.floor(Math.random()*M.length)];$('card').src=draw(i,msg);$('card').alt='كارت نوفيرا 2027: '+msg;santa(()=>{$('card').style.display='block';$('dl').style.display='block';$('card').classList.remove('go');void $('card').offsetWidth;$('card').classList.add('go');$('card').scrollIntoView({block:'center'});$('n').textContent='احفظ الكارت: كليك يمين على الكمبيوتر، أو ضغطة مطولة على الموبايل';party()})};
+const msg=M[Math.floor(Math.random()*M.length)];$('card').src=draw(i,msg);$('card').alt='كارت نوفيرا 2027: '+msg;save($('card').src);santa(()=>{$('card').style.display='block';$('dl').style.display='block';$('card').classList.remove('go');void $('card').offsetWidth;$('card').classList.add('go');$('card').scrollIntoView({block:'center'});$('n').textContent='احفظ الكارت: كليك يمين على الكمبيوتر، أو ضغطة مطولة على الموبايل';party()})};
 $('n').textContent='بنجهز الكارت...';
 const r=new FileReader();r.onload=()=>i.src=r.result;r.onerror=i.onerror;r.readAsDataURL(f);$('f').value=''};
 </script>
